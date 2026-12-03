@@ -17,6 +17,9 @@ TEXT = ("Customs confiscated my spare tentacle on arrival and returned it "
 MAX_CHARS = 250
 MIN_CHARS = 1
 MAX_SENTENCES = 2
+# A one-star review must close on its verdict, the way a real review site
+# would publish it (judge criterion 5 in RULES.txt).
+VERDICT_MARKER = "One star"
 
 
 def validate(text):
@@ -25,8 +28,11 @@ def validate(text):
     assert text.strip(), "must not be only whitespace"
     assert MIN_CHARS <= len(text) <= MAX_CHARS, f"char count {len(text)}"
     sentences = [s for s in text.split(". ") if s.strip()]
+    assert sentences, "at least one sentence"
     assert len(sentences) <= MAX_SENTENCES, (
         f"at most {MAX_SENTENCES} sentences, got {len(sentences)}")
+    assert VERDICT_MARKER in sentences[-1], (
+        f"last sentence must close on the verdict ({VERDICT_MARKER!r})")
     assert "!" not in text, "deadpan delivery: no exclamation marks"
     return text
 
